@@ -1,0 +1,44 @@
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 100  # 把MySQL连接池从默认10调到100
+      minimum-idle: 20
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/seckill?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: root
+    password: 798523
+  sql:
+    init:
+      mode: never
+  data:
+    redis:
+      host: localhost
+      database: 0
+      timeout: 10000ms
+      port: 6379
+      # 建议加上连接池配置（使用 lettuce，Spring Boot 默认）
+      lettuce:
+        pool:
+          max-active: 200
+          max-idle: 50
+          min-idle: 10
+server:
+  tomcat:
+    # 增大Tomcat线程池（默认200，1000并发需要扩容）
+    max-threads: 1000
+    # 最大连接数
+    max-connections: 2000
+    # 等待队列长度
+    accept-count: 1000
+  port: 8080
+
+# MyBatis-Plus 专用配置（不要用 mybatis 前缀）
+mybatis-plus:
+  mapper-locations: classpath:mapper/*.xml   # 确保你的 ProductMapper.xml 放在 src/main/resources/mapper/ 下
+  type-aliases-package: com.example.seckill.entity
+  configuration:
+    map-underscore-to-camel-case: true   # 开启驼峰映射（数据库下划线 -> 实体类驼峰）
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl   # 开发时打印 SQL，方便调试
+  global-config:
+    db-config:
+      id-type: auto   # 主键自增（对应实体类 @TableId(type = IdType.AUTO)）
